@@ -1,0 +1,20 @@
+<Solution>
+  <Configurations>
+    <Platform Name="ARM" />
+    <Platform Name="ARM64" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Client/Client.vcxproj" Id="8c2c5458-36a3-448a-81a4-f013088211b5">
+    <Platform Solution="Release|ARM" Project="x64" />
+    <Platform Solution="Release|ARM64" Project="x64" />
+  </Project>
+  <Project Path="Common/Common.vcxitems" Id="fb491bf8-ae35-4e19-9041-5583b77135e2" />
+  <Project Path="ComServerSample/ComServerSample.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
+    <Deploy />
+  </Project>
+  <Project Path="Server/Server.vcxproj" Id="371b8a28-28ff-4816-908e-737313e8c488">
+    <Platform Solution="Release|ARM" Project="x64" />
+    <Platform Solution="Release|ARM64" Project="x64" />
+  </Project>
+</Solution>

@@ -29,5 +29,6 @@
     </ClInclude>
     <ClInclude Include="$(MSBuildThisFileDirectory)IntegrityHelper.h" />
     <ClInclude Include="$(MSBuildThisFileDirectory)EnumHelper.h" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)AcidHash.h" />
   </ItemGroup>
 </Project>
