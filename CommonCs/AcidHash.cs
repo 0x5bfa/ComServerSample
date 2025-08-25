@@ -1,33 +1,21 @@
-﻿using System.Runtime.InteropServices;
+﻿using System;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
-using System.Text;
-using Windows.Win32.Foundation;
 
 namespace ComServerSample
 {
-	public unsafe static class AcidHash
+	internal unsafe static class AcidHash
 	{
-		public static Guid clsid_hash_of<T>()
+		[MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static Guid clsid_hash_of<T>() => clsid_hash_of(typeof(T).FullName);
+
+        public static Guid clsid_hash_of(ReadOnlySpan<char> name)
 		{
-			//constexpr const wchar_t* const name = winrt::name_of<T>().data();
-			var name = nameof(T);
+			Guid guid = Guid.Empty;
+            MD5.HashData(MemoryMarshal.AsBytes(name), MemoryMarshal.CreateSpan(ref Unsafe.As<Guid, byte>(ref guid), sizeof(Guid)));
 
-			//constexpr auto hash = _AcidHash::MD5(name);
-			var inputBytes = Encoding.UTF8.GetBytes(name);
-			byte[] hashBytes = MD5.HashData(inputBytes);
-
-			//constexpr auto clsid = std::bit_cast<GUID>(hash);
-			return MemoryMarshal.Read<Guid>(hashBytes);
-		}
-
-		public static Guid clsid_hash_of(PCWSTR name)
-		{
-			//auto hash = _AcidHash::MD5(name);
-			var inputBytes = Encoding.UTF8.GetBytes(new string((char*)name));
-			byte[] hashBytes = MD5.HashData(inputBytes);
-
-			//return std::bit_cast<GUID>(hash);
-			return MemoryMarshal.Read<Guid>(hashBytes);
+			return guid;
 		}
 	}
 }

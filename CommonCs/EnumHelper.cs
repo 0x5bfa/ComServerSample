@@ -1,6 +1,6 @@
 ﻿namespace ComServerSample
 {
-	public static class EnumHelper
+    internal static class EnumHelper
 	{
 		public static string to_string(ProcessIntegrityLevel e)
 		{

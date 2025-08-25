@@ -5,7 +5,7 @@ using Windows.Win32.Security;
 
 namespace ComServerSample
 {
-	public unsafe static class IntegrityHelper
+    internal unsafe static class IntegrityHelper
 	{
 		public static ProcessIntegrityLevel GetProcessIntegrityLevel()
 		{

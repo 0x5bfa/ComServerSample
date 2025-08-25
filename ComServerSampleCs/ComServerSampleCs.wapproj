@@ -72,7 +72,11 @@
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.1" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\ClientCs\ClientCs.csproj" />
-    <ProjectReference Include="..\ServerCs\ServerCs.csproj" />
+	  <ProjectReference Include="..\ClientCs\ClientCs.csproj" >
+		  <SkipGetTargetFrameworkProperties>True</SkipGetTargetFrameworkProperties>
+	  </ProjectReference>
+	  <ProjectReference Include="..\ServerCs\ServerCs.csproj" >
+		  <SkipGetTargetFrameworkProperties>True</SkipGetTargetFrameworkProperties>
+	  </ProjectReference>
   </ItemGroup>
 </Project>

@@ -1,0 +1,8 @@
+{
+  "profiles": {
+    "ClientCs": {
+      "commandName": "Project",
+      "nativeDebugging": true
+    }
+  }
+}

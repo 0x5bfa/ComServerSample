@@ -12,29 +12,30 @@ using Windows.Win32.System.Com;
 using Windows.Win32.System.JobObjects;
 using Windows.Win32.System.Threading;
 using Windows.Win32.System.WinRT;
+using WinRT;
 
 namespace ComServerSample
 {
 	public unsafe class Program
 	{
-		private static delegate* unmanaged[Stdcall]<HSTRING, Guid*, void**, HRESULT> g_RoGetActivationFactory = default;
+		private static nint g_RoGetActivationFactory = default;
 
 		public static int Main(string[] args)
 		{
 			if (!InitializeHooks())
 				return 1;
 
-			//winrt::init_apartment();
-			PInvoke.CoInitializeEx(COINIT.COINIT_MULTITHREADED);
+            //winrt::init_apartment();
+            PInvoke.RoInitialize(RO_INIT_TYPE.RO_INIT_MULTITHREADED);
 
-			HANDLE hJob = CreateClientJob();
+            HANDLE hJob = CreateClientJob();
 			if (hJob.IsNull) return 1;
 			if (!InitializeServer(hJob)) return 1;
 
 			Console.WriteLine($"Client PID: {PInvoke.GetCurrentProcessId()}");
-			Console.WriteLine($"Server PID: {IServerInfo.Default->ProcessId()}");
+			Console.WriteLine($"Server PID: {ServerInfo.ProcessId}");
 			Console.WriteLine($"Client Integrity Level: {EnumHelper.to_string(IntegrityHelper.GetProcessIntegrityLevel())}");
-			Console.WriteLine($"Server Integrity Level: {EnumHelper.to_string(IServerInfo.Default->IntegrityLevel())}");
+			Console.WriteLine($"Server Integrity Level: {EnumHelper.to_string(ServerInfo.IntegrityLevel)}");
 
 			PInvoke.CloseHandle(hJob);
 
@@ -50,19 +51,16 @@ namespace ComServerSample
 
 			if (mod.IsNull) return BOOL.FALSE;
 
-			nint proc = default;
 			fixed (byte* pszRoGetActivationFactory = Encoding.Default.GetBytes("RoGetActivationFactory"))
-				proc = PInvoke.GetProcAddress(mod, (PCSTR)pszRoGetActivationFactory);
+                g_RoGetActivationFactory = PInvoke.GetProcAddress(mod, (PCSTR)pszRoGetActivationFactory);
 
-			g_RoGetActivationFactory = (delegate* unmanaged[Stdcall]<HSTRING, Guid*, void**, HRESULT>)proc;
-			if (g_RoGetActivationFactory is null) return BOOL.FALSE;
+			if (g_RoGetActivationFactory is 0) return BOOL.FALSE;
 
-			delegate* unmanaged[Stdcall]<HSTRING, Guid*, void**, HRESULT> baseProc = g_RoGetActivationFactory;
 			delegate* unmanaged[Stdcall]<HSTRING, Guid*, void**, HRESULT> hookProc = &RoGetActivationFactoryHook;
 
 			Microsoft.Detours.PInvoke.DetourTransactionBegin();
 			Microsoft.Detours.PInvoke.DetourUpdateThread(PInvoke.GetCurrentThread());
-			Microsoft.Detours.PInvoke.DetourAttach((void**)&baseProc, hookProc);
+			Microsoft.Detours.PInvoke.DetourAttach((void**)Unsafe.AsPointer(ref g_RoGetActivationFactory), hookProc);
 
 			return Microsoft.Detours.PInvoke.DetourTransactionCommit() == (int)WIN32_ERROR.NO_ERROR;
 		}
@@ -70,17 +68,12 @@ namespace ComServerSample
 		[UnmanagedCallersOnly(CallConvs = [typeof(CallConvStdcall)])]
 		private static HRESULT RoGetActivationFactoryHook(HSTRING activatableClassId, Guid* iid, void** factory)
 		{
-			if (g_RoGetActivationFactory is not null)
+			if (g_RoGetActivationFactory is not 0)
 			{
 				HRESULT result;
-				if (FAILED(result = g_RoGetActivationFactory(activatableClassId, iid, factory)))
+				if (FAILED(result = ((delegate* unmanaged[Stdcall]<HSTRING, Guid*, void**, HRESULT>)g_RoGetActivationFactory)(activatableClassId, iid, factory)))
 				{
-					HSTRING acid;
-
-					//copy_from_abi(acid, activatableClassId);
-					PInvoke.WindowsDuplicateString(activatableClassId, &acid);
-
-					var clsid = AcidHash.clsid_hash_of((PCWSTR)(void*)acid);
+					var clsid = AcidHash.clsid_hash_of(MarshalString.FromAbiUnsafe(activatableClassId));
 					return PInvoke.CoGetClassObject(&clsid, CLSCTX.CLSCTX_LOCAL_SERVER, null, iid, factory);
 				}
 
