@@ -1,20 +1,33 @@
 <Solution>
   <Configurations>
+    <Platform Name="Any CPU" />
     <Platform Name="ARM" />
     <Platform Name="ARM64" />
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Client/Client.vcxproj" Id="8c2c5458-36a3-448a-81a4-f013088211b5">
-    <Platform Solution="Release|ARM" Project="x64" />
-    <Platform Solution="Release|ARM64" Project="x64" />
-  </Project>
-  <Project Path="Common/Common.vcxitems" Id="fb491bf8-ae35-4e19-9041-5583b77135e2" />
-  <Project Path="ComServerSample/ComServerSample.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
-    <Deploy />
-  </Project>
-  <Project Path="Server/Server.vcxproj" Id="371b8a28-28ff-4816-908e-737313e8c488">
-    <Platform Solution="Release|ARM" Project="x64" />
-    <Platform Solution="Release|ARM64" Project="x64" />
-  </Project>
+  <Folder Name="/cpp/">
+    <Project Path="Client/Client.vcxproj" Id="8c2c5458-36a3-448a-81a4-f013088211b5">
+      <Platform Solution="Release|ARM" Project="x64" />
+      <Platform Solution="Release|ARM64" Project="x64" />
+    </Project>
+    <Project Path="Common/Common.vcxitems" Id="fb491bf8-ae35-4e19-9041-5583b77135e2" />
+    <Project Path="ComServerSample/ComServerSample.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
+      <Platform Solution="*|Any CPU" Project="x64" />
+      <Deploy />
+    </Project>
+    <Project Path="Server/Server.vcxproj" Id="371b8a28-28ff-4816-908e-737313e8c488">
+      <Platform Solution="Release|ARM" Project="x64" />
+      <Platform Solution="Release|ARM64" Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/cs/">
+    <Project Path="ClientCs/ClientCs.csproj" Id="e7a29f4f-e765-421c-8e40-9676c1b43634" />
+    <Project Path="CommonCs/CommonCs.shproj" Id="120d2538-79e8-4942-9743-8d5265687332" />
+    <Project Path="ComServerSampleCs/ComServerSampleCs.wapproj" Type="c7167f0d-bc9f-4e6e-afe1-012c56b48db5">
+      <Platform Solution="*|Any CPU" Project="x64" />
+      <Deploy />
+    </Project>
+    <Project Path="ServerCs/ServerCs.csproj" Id="21d4b2c4-a600-4b06-a298-c6ba72864525" />
+  </Folder>
 </Solution>
