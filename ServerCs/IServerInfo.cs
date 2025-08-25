@@ -25,7 +25,7 @@ namespace ComServerSample
 
 		private static void** PopulateVTable()
 		{
-			void** vtbl = (void**)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(IServerInfo), sizeof(void*) * 19);
+			void** vtbl = (void**)RuntimeHelpers.AllocateTypeAssociatedMemory(typeof(IServerInfo), sizeof(void*) * 5);
 			vtbl[0] = (delegate* unmanaged<IServerInfo*, Guid*, void**, HRESULT>)&Vtbl.QueryInterface;
 			vtbl[1] = (delegate* unmanaged<IServerInfo*, int>)&Vtbl.AddRef;
 			vtbl[2] = (delegate* unmanaged<IServerInfo*, int>)&Vtbl.Release;
